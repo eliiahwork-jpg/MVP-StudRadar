@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>СтудРадар — работа без отрыва от учебы</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-screen-label="01 Студенты">
+<script>(function(){try{var s=localStorage.getItem('studradar_session');if(s&&JSON.parse(s).role)window.location.replace('catalog.html');}catch(e){}})();</script>
+
+<!-- ===== GUEST HEADER ===== -->
+<header class="header" data-header="guest">
+  <a href="start.html" class="logo">
+    <span class="logo-mark"><img src="assets/logo.svg" alt=""/></span>СТУДРАДАР
+  </a>
+
+  <nav class="toggle" aria-label="Я ищу">
+    <span class="toggle-pill"></span>
+    <a href="index.html" class="active">Студентам</a>
+    <a href="employer.html">Заказчику</a>
+  </nav>
+
+  <nav class="menu">
+    <a href="catalog.html">Задачи</a>
+    <a href="#how">О платформе</a>
+    <a href="#blog">Блог</a>
+  </nav>
+
+  <a href="#location" class="location" title="Сменить город">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.6a6.7 6.7 0 0 0-6.7 6.7c0 5 6.7 10.1 6.7 10.1s6.7-5.1 6.7-10.1A6.7 6.7 0 0 0 10 1.6Zm0 9.1a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8Z"/></svg>
+    Ханты-Мансийск
+  </a>
+
+  <div class="header-right">
+    <a href="catalog.html" class="btn-login">Найти подработку</a>
+    <a href="#login" class="link-login">Войти</a>
+    <button type="button" class="burger" id="burgerBtn" aria-label="Меню" aria-expanded="false">
+      <svg id="burgerIcon" width="22" height="22" viewBox="0 0 22 22" fill="currentColor"><rect x="3" y="6" width="16" height="2" rx="1"/><rect x="3" y="14" width="16" height="2" rx="1"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ===== MOBILE DRAWER ===== -->
+<div id="mobileOverlay" style="display:none;position:fixed;inset:0;background:rgba(2,3,39,0.45);z-index:998;"></div>
+<nav id="mobileDrawer" aria-label="Мобильное меню" style="display:none;position:fixed;top:0;right:0;bottom:0;width:280px;background:#fff;z-index:999;padding:24px 28px;box-sizing:border-box;flex-direction:column;gap:0;font-family:'Manrope',sans-serif;overflow-y:auto;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;">
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+      <span style="display:inline-flex;width:32px;height:32px;"><img src="assets/logo.svg" alt="" style="width:100%;height:100%;"/></span>
+      <span style="font-family:'Tektur',sans-serif;font-size:16px;font-weight:700;color:#020327;letter-spacing:0.02em;">СТУДРАДАР</span>
+    </a>
+    <button type="button" id="drawerClose" aria-label="Закрыть" style="background:none;border:none;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#EEEEF0;">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 3l10 10M13 3L3 13" stroke="#020327" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <a href="catalog.html" style="display:block;padding:16px 0;font-size:18px;font-weight:600;color:#020327;text-decoration:none;border-bottom:1px solid rgba(2,3,39,0.08);">Задачи</a>
+  <a href="students.html" style="display:block;padding:16px 0;font-size:18px;font-weight:600;color:#020327;text-decoration:none;border-bottom:1px solid rgba(2,3,39,0.08);">Студенты</a>
+  <a href="#how" id="drawerHow" style="display:block;padding:16px 0;font-size:18px;font-weight:600;color:#020327;text-decoration:none;border-bottom:1px solid rgba(2,3,39,0.08);">О платформе</a>
+  <a href="#blog" style="display:block;padding:16px 0;font-size:18px;font-weight:600;color:#020327;text-decoration:none;border-bottom:1px solid rgba(2,3,39,0.08);">Блог</a>
+  <div style="margin-top:auto;padding-top:32px;display:flex;flex-direction:column;gap:12px;">
+    <a href="catalog.html" style="display:flex;align-items:center;justify-content:center;height:52px;background:#1153B5;color:#fff;border-radius:14px;font-size:16px;font-weight:700;text-decoration:none;">Найти подработку</a>
+    <a href="#login" style="display:flex;align-items:center;justify-content:center;height:52px;background:#EEEEF0;color:#020327;border-radius:14px;font-size:16px;font-weight:600;text-decoration:none;">Войти</a>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var btn = document.getElementById('burgerBtn');
+  var overlay = document.getElementById('mobileOverlay');
+  var drawer = document.getElementById('mobileDrawer');
+  var closeBtn = document.getElementById('drawerClose');
+  var howLink = document.getElementById('drawerHow');
+
+  function openDrawer() {
+    drawer.style.display = 'flex';
+    overlay.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    btn.setAttribute('aria-expanded', 'true');
+  }
+  function closeDrawer() {
+    drawer.style.display = 'none';
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+    btn.setAttribute('aria-expanded', 'false');
+  }
+  if (btn) btn.addEventListener('click', openDrawer);
+  if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if (overlay) overlay.addEventListener('click', closeDrawer);
+  if (howLink) howLink.addEventListener('click', function(){ closeDrawer(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeDrawer(); });
+})();
+</script>
+
+<script src="shared.js"></script>
+
+<!-- ===== HERO ===== -->
+<section class="hero hero-students-blue">
+  <span class="radar-rings"></span>
+  <div class="hero-students-text">
+    <div class="eyebrow eyebrow--on-blue">// Биржа талантов</div>
+    <h1>Работа<br/>без&nbsp;отрыва<br/>от&nbsp;учебы</h1>
+    <p class="hero-students-lead">Выбирай задачи по&nbsp;навыкам, срокам и&nbsp;оплате, собирай портфолио и&nbsp;зарабатывай уже во&nbsp;время учёбы</p>
+    <a href="catalog.html" class="btn btn-accent btn-hero-tasks btn-hero-anim">
+      К задачам
+      <svg class="btn-hero-tasks-arrow" width="32" height="32" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M9.58399 16L1.33398 20L1.33398 12L9.58399 16Z"/><path d="M20.584 16L11.4173 20V12L20.584 16Z"/><path d="M30.6673 16L22.4173 20V12L30.6673 16Z"/></svg>
+    </a>
+  </div>
+  <img src="assets/hero-students-figma.png" alt="Студенты с задачами" class="hero-students-photo"/>
+</section>
+
+<!-- ===== STATS ===== -->
+<section class="stats">
+  <div class="stat"><div class="num">200+</div><div class="label">Работодателей на платформе</div></div>
+  <div class="sep">//</div>
+  <div class="stat"><div class="num">400+</div><div class="label">Заданий каждый месяц</div></div>
+  <div class="sep">//</div>
+  <div class="stat"><div class="num">500₽</div><div class="label">Минимальный чек за задание</div></div>
+  <div class="sep">//</div>
+  <div class="stat"><div class="num">800+</div><div class="label">Студентов уже работают</div></div>
+</section>
+
+<!-- ===== MANIFESTO ===== -->
+<section class="manifesto" style="grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 80px; padding: 140px 305.047px 140px 0px; text-align: right">
+  <div></div>
+  <h2 style="text-align: right; font-size: 77px; line-height: 1.05; align-self: start">МЫ<br/>НЕ УЧИМ<br/>РАБОТАТЬ.<br/>МЫ <span style="color:#1153B5">ДАЁМ</span><br/><span style="color:#1153B5">РАБОТАТЬ.</span><br/>ГОУ.</h2>
+  <div style="display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; gap:60px;">
+    <p class="desc" style="max-width: 320px; margin: 0; text-align: left">СтудРадар — платформа для найма студентов на краткосрочные проекты и событийные мероприятия. Заказчик публикует задачи, студенты выполняют и получают оплату.</p>
+    <img src="assets/logo.svg" alt="" style="width: 143px; height: auto; align-self: flex-start; margin-top: auto"/>
+  </div>
+</section>
+
+<!-- ===== STEPS ===== -->
+<section class="steps" id="how" style="padding: 60px 120px 130px">
+  <div class="section-h">
+    <div>
+      <div class="eyebrow">// Как это работает</div>
+      <h2 class="section-title">ТРИ ШАГА ДО ПЕРВОЙ ОПЛАТЫ</h2>
+    </div>
+  </div>
+
+  <div class="cards-3">
+    <article class="step-card" style="padding: 22px 4px 8px 8px; text-align: justify">
+      <div class="step-num">// 01</div>
+      <div class="img-area">
+        <img src="assets/step-1.png" alt=""/>
+        <span class="click-tag">клац-клац</span>
+      </div>
+      <div class="text-bubble" style="border-radius: 0px 14px 14px">
+        <h3>регистрируйся</h3>
+        <p>Создай профиль за пару минут и укажи свои навыки и интересы</p>
+      </div>
+    </article>
+
+    <article class="step-card" style="padding: 22px 8px 8px">
+      <div class="step-num">// 02</div>
+      <div class="img-area">
+        <img src="assets/step-2.png" alt=""/>
+        <span class="click-tag" style="transform:rotate(2deg)">клик-клик</span>
+      </div>
+      <div class="text-bubble" style="border-radius: 0px 14px 14px">
+        <h3>выбирай</h3>
+        <p>Смотри задачи по навыкам, срокам и оплате — откликайся в один клик</p>
+      </div>
+    </article>
+
+    <article class="step-card" style="padding: 22px 8px 8px">
+      <div class="step-num">// 03</div>
+      <div class="img-area">
+        <img src="assets/step-3.png" alt=""/>
+        <span class="click-tag" style="transform:rotate(-2deg)">дзынь-дзынь</span>
+      </div>
+      <div class="text-bubble" style="border-radius: 0px 14px 14px">
+        <h3>зарабатывай</h3>
+        <p>Сделал — получил. Деньги приходят на карту, опыт — в портфолио</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== FRESH TASKS ===== -->
+<section class="fresh-section" id="tasks">
+  <div class="section-h">
+    <div>
+      <div class="eyebrow">// Сегодня</div>
+      <h2 class="section-title">Свежие задачи</h2>
+    </div>
+    <a href="catalog.html" class="section-link">Все задачи <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M9.584 16L1.334 20V12L9.584 16Z"/><path d="M20.584 16L11.417 20V12L20.584 16Z"/><path d="M30.667 16L22.417 20V12L30.667 16Z"/></svg></a>
+  </div>
+
+  <div class="tasks-grid" id="tasks-grid"></div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="testi-section">
+  <div class="section-h">
+    <div>
+      <div class="eyebrow">// Как работать</div>
+      <h2 class="section-title">Как студенты<br/>уже работают</h2>
+    </div>
+  </div>
+
+  <div class="testi-grid">
+    <article class="testi-card">
+      <div class="testi-tab">,,</div>
+      <div class="testi-body">
+        <div class="testi-top">
+          <div class="avatar" style="background-image:url('assets/avatar.png')"></div>
+          <h4>Это был мой первый опыт работы</h4>
+        </div>
+        <p>До этого я работал волонтером на нескольких мероприятиях, но там ничего не платили. Здесь же всё прозрачно и честно, оплату получил вовремя. Очень доволен сотрудничеством!</p>
+        <div class="who">Игорь · 2 курс, экономика</div>
+      </div>
+    </article>
+
+    <article class="testi-card">
+      <div class="testi-tab">,,</div>
+      <div class="testi-body">
+        <div class="testi-top">
+          <div class="avatar" style="background-image:url('assets/avatar.png')"></div>
+          <h4>Очень благодарна за возможность</h4>
+        </div>
+        <p>Раньше волонтёрство казалось бесконечным ожиданием, здесь же сразу всё ясно: задачи, сроки, оплата. Это действительно мотивация развиваться и работать профессионально.</p>
+        <div class="who">Мария · 3 курс, дизайн</div>
+      </div>
+    </article>
+
+    <article class="testi-card">
+      <div class="testi-tab">,,</div>
+      <div class="testi-body">
+        <div class="testi-top">
+          <div class="avatar" style="background-image:url('assets/avatar.png')"></div>
+          <h4>Наконец-то справедливая система!</h4>
+        </div>
+        <p>Раньше опыт волонтёрства оставлял чувство неопределённости, а здесь всё четко: задачи с оплатой через эскроу, что внушает доверие. Буду рекомендовать друзьям.</p>
+        <div class="who">Артём · 4 курс, IT</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== SAFE DEAL ===== -->
+<section class="safe-section">
+  <div class="safe-band" style="height: 710px">
+    <span class="radar-rings"></span>
+    <div class="safe-text">
+      <div class="eyebrow">// Тебя не обманут</div>
+      <h2 style="width: 592px">Безопасная сделка</h2>
+      <p class="lead">Студент принимает задачу, заказчик замораживает деньги на платформе, после выполнения оплата поступает студенту</p>
+    </div>
+    <img class="safe-composition" src="assets/safe-composition.png" alt=""/>
+  </div>
+</section>
+
+<!-- ===== PORTFOLIO ===== -->
+<section class="portfolio-student">
+  <span class="portfolio-radar"></span>
+  <div class="portfolio-row">
+    <h2 class="portfolio-title">Портфолио,<br/>которое<br/>собирается<br/>само</h2>
+    <div class="portfolio-right">
+      <p class="portfolio-desc">Платформа автоматически собирает выполненные задачи: с описанием, ролью, отзывом заказчика и оценкой. К выпуску у тебя готовый кейс-лист, который можно показать на собеседовании.</p>
+      <div class="portfolio-folder-img" aria-hidden="true">
+        <img src="uploads/Group 1000008710 (1).png" alt="">
+      </div>
+    </div>
+  </div>
+  <div class="portfolio-stage">
+    <figure class="port-chip port-chip-tasks">
+      <span class="port-chip-img">
+        <img src="assets/chip-tasks.png" alt="Задачи">
+      </span>
+      <figcaption>Задачи</figcaption>
+    </figure>
+    <figure class="port-chip port-chip-reviews">
+      <span class="port-chip-img">
+        <img src="assets/chip-reviews.png" alt="Отзывы">
+      </span>
+      <figcaption>Отзывы</figcaption>
+    </figure>
+    <figure class="port-chip port-chip-skills">
+      <span class="port-chip-img">
+        <img src="assets/chip-skills.png" alt="Навыки">
+      </span>
+      <figcaption>Навыки</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== PRO ===== -->
+<section class="pro-section">
+  <div class="pro-band">
+    <span class="radar-rings"></span>
+    <div>
+      <div class="eyebrow">// Подписка для буста</div>
+      <h2>СтудРадар PRO</h2>
+      <div class="pro-price"><span class="num">399 ₽</span><span class="per">/мес</span></div>
+      <ul class="pro-list">
+        <li><span class="pro-check"></span>Безлимитные отклики (вместо 5 в день)</li>
+        <li><span class="pro-check"></span>Приоритет в выдаче для заказчиков</li>
+        <li><span class="pro-check"></span>Расширенные фильтры по задачам</li>
+        <li><span class="pro-check"></span>Консультация по портфолио — раз в квартал</li>
+        <li><span class="pro-check"></span>Метка «PRO» в карточке профиля</li>
+      </ul>
+      <div style="margin-top:32px"><a href="#try" class="btn btn-accent">Попробовать
+        <svg class="btn-arrow" viewBox="0 0 44 16" fill="none"><polygon points="0,0 8,8 0,16" /><polygon points="14,0 22,8 14,16" /><polygon points="28,0 36,8 28,16" /></svg>
+      </a></div>
+    </div>
+    <div class="pro-image-area"><img src="assets/pro-image.png" alt=""/></div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section class="faq-section">
+  <div class="faq-grid">
+    <div>
+      <div class="eyebrow">// Вопросы и ответы</div>
+      <h2 class="section-title">Частые<br/>вопросы</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item open">
+        <button class="faq-q" type="button">Сколько берёт платформа?<span class="faq-toggle">+</span></button>
+        <div class="faq-a"><div>С тебя — ничего. 15% берём с заказчика после успешной приёмки задачи. Сумма, которую ты видишь в карточке, — это сумма, которая придёт тебе на карту.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">А если задача займёт много времени и пойдут хвосты по учёбе?<span class="faq-toggle">+</span></button>
+        <div class="faq-a"><div>Все задачи на платформе подбираются с учётом учебной нагрузки: чёткие дедлайны, прозрачный объём работ, возможность отказаться, если понимаешь, что не успеваешь.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Что делать, если заказчик не принимает работу?<span class="faq-toggle">+</span></button>
+        <div class="faq-a"><div>Подключается арбитраж СтудРадара. Оплата заморожена через эскроу — мы разбираемся в споре и принимаем решение в течение 48 часов.</div></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" type="button">Можно работать без портфолио?<span class="faq-toggle">+</span></button>
+        <div class="faq-a"><div>Да. Портфолио собирается само — после первой выполненной задачи карточка автоматически попадает в твой профиль.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">
+        <span class="logo-mark"><img src="assets/logo.svg" alt=""/></span>СТУДРАДАР
+      </a>
+      <p class="footer-tagline">Платформа для краткосрочной занятости студентов — задачи, портфолио, реальный опыт.</p>
+      <div class="footer-social">
+        <a href="#tg" title="Telegram">TG</a>
+        <a href="#vk" title="ВКонтакте">VK</a>
+      </div>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <div class="footer-col-title">Платформа</div>
+        <a href="#about">О нас</a>
+        <a href="#blog">Блог</a>
+        <a href="#policy">Политика</a>
+        <a href="#terms">Соглашение</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Студентам</div>
+        <a href="catalog.html">Каталог задач</a>
+        <a href="#tasks">Свежие задачи</a>
+        <a href="#pro">PRO-подписка</a>
+        <a href="#faq">Вопросы</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Бизнесу</div>
+        <a href="employer.html">Для работодателей</a>
+        <a href="students.html">Исполнители</a>
+        <a href="employer.html#pro">Business-тариф</a>
+        <a href="employer.html#faq">Вопросы</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-col-title">Контакты</div>
+        <a href="#tg">Telegram-бот</a>
+        <a href="#vk">ВКонтакте</a>
+        <a href="mailto:hi@studradar.ru">hi@studradar.ru</a>
+        <a href="#location">Ханты-Мансийск</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 СтудРадар. Все права защищены.</span>
+    <span class="footer-city">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="currentColor"><path d="M10 1.6a6.7 6.7 0 0 0-6.7 6.7c0 5 6.7 10.1 6.7 10.1s6.7-5.1 6.7-10.1A6.7 6.7 0 0 0 10 1.6Zm0 9.1a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8Z"/></svg>
+      Ханты-Мансийск
+    </span>
+  </div>
+</footer>
+
+<script>
+  // Toggle pill animation
+  (function() {
+    var toggle = document.querySelector('.toggle');
+    if (!toggle) return;
+    var pill = toggle.querySelector('.toggle-pill');
+    if (!pill) return;
+    var links = Array.prototype.slice.call(toggle.querySelectorAll('a'));
+
+    function movePill(link, instant) {
+      var tRect = toggle.getBoundingClientRect();
+      var lRect = link.getBoundingClientRect();
+      var x = lRect.left - tRect.left - 6;
+      if (instant) {
+        pill.style.transition = 'none';
+        pill.offsetHeight;
+      }
+      pill.style.width = lRect.width + 'px';
+      pill.style.transform = 'translateX(' + x + 'px)';
+      if (instant) {
+        pill.offsetHeight;
+        pill.style.transition = '';
+      }
+    }
+
+    var active = toggle.querySelector('a.active');
+    if (active) movePill(active, true);
+
+    var loginLink = document.querySelector('.link-login');
+    function updateLoginText(href) {}
+    if (active) updateLoginText(active.getAttribute('href'));
+
+    window.addEventListener('resize', function() {
+      var a = toggle.querySelector('a.active');
+      if (a) movePill(a, true);
+    });
+
+    links.forEach(function(link) {
+      link.addEventListener('click', function(e) {
+        var href = this.getAttribute('href');
+        if (!href || href.startsWith('#')) return;
+        links.forEach(function(l) { l.classList.remove('active'); });
+        this.classList.add('active');
+        movePill(this, false);
+        if (href.indexOf('employer') !== -1) {
+          toggle.classList.add('orange');
+        } else {
+          toggle.classList.remove('orange');
+        }
+        updateLoginText(href);
+        e.preventDefault();
+        setTimeout(function() { window.location.href = href; }, 440);
+      });
+    });
+  })();
+
+  // FAQ
+  document.querySelectorAll('.faq-q').forEach(b => b.addEventListener('click', () => {
+    b.parentElement.classList.toggle('open');
+    b.querySelector('.faq-toggle').textContent = b.parentElement.classList.contains('open') ? '×' : '+';
+  }));
+
+  // Render fresh tasks — 6 cards, only first is urgent
+  (function() {
+    var FRESH = [
+      { id:1,  urgent:true,  tag:'Ивенты',        title:'Сопровождение гостей «IT-форума»',      people:'10 человек', loc:'Студенческая ул., 19', date:'12–13 июня 2026 (10:00–18:00)', price:'4 500 ₽',  priceLabel:'За задание / чел', venue:'КВЦ «Югра-Экспо»',  responses:8,  time:'2 часа назад'  },
+      { id:2,  urgent:false, tag:'Контент',        title:'Перевод текстов с русского на китайский', people:'1 человек',  loc:'Удалённо',             date:'До 15 июня 2026',              price:'8 500 ₽',  priceLabel:'За проект',       venue:'ВЭД Экспорт',       responses:7,  time:'4 часа назад'  },
+      { id:3,  urgent:false, tag:'IT-разработка',  title:'Telegram-бот для сети кофеен',          people:'1 человек',  loc:'Удалённо',             date:'До 5 июня 2026',               price:'25 000 ₽', priceLabel:'За проект',       venue:'Кофе Хаус',         responses:6,  time:'6 часов назад' },
+      { id:4,  urgent:false, tag:'Контент',        title:'Тексты для лендинга кофейни',           people:'1 человек',  loc:'Удалённо',             date:'До 28 мая 2026',               price:'4 000 ₽',  priceLabel:'За проект',       venue:'Кофе Хаус',         responses:3,  time:'8 часов назад' },
+      { id:5,  urgent:false, tag:'Видео',          title:'Reels-серия для бренда одежды',         people:'1 человек',  loc:'Удалённо',             date:'До 28 мая 2026',               price:'9 000 ₽',  priceLabel:'За проект',       venue:'Ритейл Плюс',       responses:14, time:'10 часов назад'},
+      { id:6,  urgent:false, tag:'SMM',            title:'Ведение Telegram-канала бренда',        people:'1 человек',  loc:'Удалённо',             date:'До 1 июня 2026',               price:'12 500 ₽', priceLabel:'В месяц',         venue:'Ритейл Плюс',       responses:9,  time:'12 часов назад'},
+    ];
+
+    var SVG_PEOPLE = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.00816 11.547C5.01028 11.5893 5.00377 11.6317 4.98901 11.6714C4.97426 11.7111 4.95158 11.7474 4.92235 11.7781C4.89312 11.8088 4.85794 11.8333 4.81897 11.8499C4.78 11.8666 4.73805 11.8752 4.69566 11.8751H1.24879C1.10772 11.8753 0.970732 11.8278 0.860095 11.7403C0.749458 11.6528 0.671682 11.5304 0.639413 11.3931C0.61932 11.2991 0.620246 11.2018 0.642125 11.1082C0.664005 11.0146 0.706296 10.927 0.765975 10.8517C1.31739 10.1204 2.04901 9.54464 2.88941 9.18059C2.52045 8.84418 2.23746 8.42427 2.06416 7.95601C1.89086 7.48775 1.83228 6.98478 1.89333 6.48922C1.95438 5.99367 2.13329 5.51996 2.41507 5.10776C2.69685 4.69557 3.07329 4.35689 3.51287 4.1201C3.95246 3.88332 4.44238 3.7553 4.94161 3.74679C5.44084 3.73828 5.93484 3.84952 6.38224 4.07118C6.82963 4.29285 7.21741 4.61849 7.51307 5.02084C7.80874 5.42319 8.00369 5.89053 8.0816 6.38371C8.09166 6.45003 8.07978 6.51783 8.04777 6.57678C8.01576 6.63572 7.96536 6.6826 7.90426 6.71028C7.03737 7.11104 6.30321 7.7514 5.7884 8.5558C5.27359 9.36021 4.99961 10.2951 4.99879 11.2501C4.99879 11.3501 4.99879 11.4486 5.00816 11.547ZM19.2269 10.8509C18.6768 10.1205 17.9468 9.54502 17.1082 9.18059C17.4771 8.84418 17.7601 8.42427 17.9334 7.95601C18.1067 7.48775 18.1653 6.98478 18.1042 6.48922C18.0432 5.99367 17.8643 5.51996 17.5825 5.10776C17.3007 4.69557 16.9243 4.35689 16.4847 4.1201C16.0451 3.88332 15.5552 3.7553 15.056 3.74679C14.5567 3.73828 14.0627 3.84952 13.6153 4.07118C13.1679 4.29285 12.7802 4.61849 12.4845 5.02084C12.1888 5.42319 11.9939 5.89053 11.916 6.38371C11.9059 6.45003 11.9178 6.51783 11.9498 6.57678C11.9818 6.63572 12.0322 6.6826 12.0933 6.71028C12.9602 7.11104 13.6944 7.7514 14.2092 8.5558C14.724 9.36021 14.998 10.2951 14.9988 11.2501C14.9988 11.3501 14.9988 11.4486 14.9894 11.547C14.9873 11.5893 14.9938 11.6317 15.0086 11.6714C15.0233 11.7111 15.046 11.7474 15.0752 11.7781C15.1045 11.8088 15.1396 11.8333 15.1786 11.8499C15.2176 11.8666 15.2595 11.8752 15.3019 11.8751H18.7488C18.8899 11.8753 19.0268 11.8278 19.1375 11.7403C19.2481 11.6528 19.3259 11.5304 19.3582 11.3931C19.3784 11.2989 19.3774 11.2014 19.3554 11.1077C19.3334 11.0139 19.2908 10.9262 19.2308 10.8509H19.2269ZM12.2738 14.2243C12.8961 13.7477 13.3534 13.0881 13.5815 12.3382C13.8095 11.5883 13.7969 10.7857 13.5453 10.0434C13.2936 9.30104 12.8157 8.65618 12.1787 8.19947C11.5417 7.74275 10.7775 7.49713 9.99371 7.49713C9.20987 7.49713 8.44574 7.74275 7.80871 8.19947C7.17167 8.65618 6.69377 9.30104 6.44216 10.0434C6.19055 10.7857 6.17789 11.5883 6.40595 12.3382C6.63401 13.0881 7.09133 13.7477 7.71363 14.2243C6.60936 14.7028 5.68728 15.5222 5.08238 16.5626C5.02752 16.6576 4.99864 16.7654 4.99865 16.8752C4.99865 16.9849 5.02754 17.0927 5.08242 17.1877C5.13729 17.2827 5.21621 17.3616 5.31124 17.4164C5.40627 17.4713 5.51407 17.5001 5.62379 17.5001H14.3738C14.4835 17.5001 14.5913 17.4713 14.6863 17.4164C14.7814 17.3616 14.8603 17.2827 14.9152 17.1877C14.97 17.0927 14.9989 16.9849 14.9989 16.8752C14.9989 16.7654 14.9701 16.6576 14.9152 16.5626C14.309 15.5215 13.3852 14.7021 12.2793 14.2243H12.2738Z"/></svg>';
+    var SVG_PIN   = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5A6.5 6.5 0 0 0 3.5 8c0 4.875 6.5 10 6.5 10s6.5-5.125 6.5-10A6.5 6.5 0 0 0 10 1.5Zm0 8.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>';
+    var SVG_CAL   = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16 3.5h-1.5V2.5a.75.75 0 1 0-1.5 0v1H6.5V2.5a.75.75 0 1 0-1.5 0v1H4A1.5 1.5 0 0 0 2.5 5v11A1.5 1.5 0 0 0 4 17.5h12a1.5 1.5 0 0 0 1.5-1.5V5A1.5 1.5 0 0 0 16 3.5Zm0 12.5H4V8h12v8Z"/></svg>';
+    var SVG_HEART = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M14.5 3.25c-1.7 0-3.18.73-4.13 1.97-.93-1.24-2.42-1.97-4.12-1.97A5.13 5.13 0 0 0 1.25 8.38c0 5.75 7.45 9.87 8.35 10.36a.75.75 0 0 0 .73 0c.9-.49 8.42-4.61 8.42-10.36a5.13 5.13 0 0 0-5.13-5.13Z"/></svg>';
+    var SVG_BOLT  = '<svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M8 0L1.5 8h4l-1 6L11 6H7l1-6Z"/></svg>';
+
+    var grid = document.getElementById('tasks-grid');
+    if (!grid) return;
+
+    grid.innerHTML = FRESH.map(function(t) {
+      var urgentBadge = t.urgent
+        ? '<span class="task-badge task-badge--urgent">' + SVG_BOLT + 'Срочно</span>'
+        : '';
+      return '<article class="task-card" data-id="' + t.id + '">'
+        + '<header class="task-card-head">'
+        +   '<div class="task-card-badges">' + urgentBadge + '<span class="task-tag task-tag--cat">' + t.tag + '</span></div>'
+        +   '<div class="task-card-icons"><button type="button" class="task-icon-btn" aria-label="В избранное">' + SVG_HEART + '</button></div>'
+        + '</header>'
+        + '<div class="task-card-main">'
+        +   '<div class="task-card-desc">'
+        +     '<h3 class="task-card-title">' + t.title + '</h3>'
+        +     '<ul class="task-card-meta">'
+        +       '<li>' + SVG_PEOPLE + t.people + '</li>'
+        +       '<li>' + SVG_PIN + t.loc + '</li>'
+        +       '<li>' + SVG_CAL + t.date + '</li>'
+        +     '</ul>'
+        +   '</div>'
+        +   '<div class="task-card-price">'
+        +     '<span class="task-card-price-num">' + t.price + '</span>'
+        +     '<span class="task-card-price-label">' + t.priceLabel + '</span>'
+        +   '</div>'
+        + '</div>'
+        + '<footer class="task-card-foot">'
+        +   '<div class="task-card-venue"><span class="task-card-venue-img"></span><div class="task-card-venue-meta"><span class="task-card-venue-name">' + t.venue + '</span></div></div>'
+        +   '<div class="task-card-stats"><span class="task-card-responses"><span class="task-card-responses-num">' + t.responses + '</span> откликов</span><span class="task-card-time">' + t.time + '</span></div>'
+        + '</footer>'
+        + '</article>';
+    }).join('');
+
+    grid.querySelectorAll('.task-card').forEach(function(card) {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function(e) {
+        if (e.target.closest('.task-icon-btn')) return;
+        window.location.href = 'task.html?id=' + (card.dataset.id || '1');
+      });
+    });
+  })();
+</script>
+<script>
+(function(){
+  var header = document.querySelector('.header');
+  var lastY = 0;
+  window.addEventListener('scroll', function(){
+    var y = window.scrollY;
+    if (y > lastY && y > 80) {
+      header.classList.add('header--hidden');
+    } else {
+      header.classList.remove('header--hidden');
+    }
+    lastY = y;
+  }, {passive: true});
+})();
+</script>
+<script>
+(function(){
+  var TASKS = [
+    { id:1,  tag:'Дизайн',     title:'Оформление соцсетей компании',        company:'Технопарк Югры',  price:'7 500 ₽' },
+    { id:2,  tag:'Разработка', title:'Tilda-лендинг для стартапа',           company:'Технопарк Югры',  price:'18 000 ₽' },
+    { id:3,  tag:'IT',         title:'Telegram-бот для сети кофеен',         company:'Кофе Хаус',       price:'25 000 ₽' },
+    { id:4,  tag:'Контент',    title:'Тексты для лендинга кофейни',          company:'Кофе Хаус',       price:'4 000 ₽' },
+    { id:5,  tag:'Event',      title:'Промоутер на день города',             company:'Технопарк Югры',  price:'5 500 ₽' },
+    { id:6,  tag:'SMM',        title:'Ведение Telegram-канала',              company:'Ритейл Плюс',     price:'12 500 ₽' },
+    { id:7,  tag:'Видео',      title:'Reels для бренда одежды',              company:'Ритейл Плюс',     price:'9 000 ₽' },
+    { id:8,  tag:'IT',         title:'Вёрстка email-шаблонов',               company:'Технопарк Югры',  price:'6 000 ₽' },
+    { id:9,  tag:'Дизайн',     title:'Иллюстрации для детского журнала',     company:'Медиа Юг',        price:'14 000 ₽' },
+    { id:10, tag:'Разработка', title:'CRM-интеграция для интернет-магазина', company:'Ритейл Плюс',     price:'22 000 ₽' },
+    { id:11, tag:'Event',      title:'Фотограф на корпоратив',               company:'Технопарк Югры',  price:'8 000 ₽' },
+    { id:12, tag:'Контент',    title:'Сценарий для YouTube-ролика',          company:'Медиа Юг',        price:'5 000 ₽' },
+    { id:13, tag:'Дизайн',     title:'Логотип и брендбук стартапа',          company:'Стартап Лаб',     price:'30 000 ₽' },
+    { id:14, tag:'SMM',        title:'Контент-план для Instagram',           company:'Ритейл Плюс',     price:'6 500 ₽' },
+    { id:15, tag:'IT',         title:'Парсер данных для аналитики',          company:'Стартап Лаб',     price:'15 000 ₽' },
+    { id:16, tag:'Видео',      title:'Монтаж обучающего курса',              company:'Медиа Юг',        price:'11 000 ₽' },
+    { id:17, tag:'Разработка', title:'Мобильное приложение MVP',             company:'Стартап Лаб',     price:'45 000 ₽' },
+    { id:18, tag:'Event',      title:'Ведущий на студенческий форум',        company:'Технопарк Югры',  price:'7 000 ₽' },
+  ];
+  function esc(s){ return s.replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function hi(text,q){
+    if(!q) return esc(text);
+    return esc(text).replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark class="search-highlight">$1</mark>');
+  }
+  var wrap=document.getElementById('search-wrap');
+  if(!wrap) return;
+  var hdr=document.querySelector('.header');
+  var btn=wrap.querySelector('.search-toggle');
+  var input=document.querySelector('.search-input');
+  var drop=document.getElementById('search-dropdown');
+  var iw=document.querySelector('.search-input-wrap');
+  function openSearch(){
+    if(iw&&hdr){
+      var hdrR=hdr.getBoundingClientRect();
+      var logo=hdr.querySelector('.logo');
+      var logoR=logo?logo.getBoundingClientRect():{right:hdrR.left+160};
+      var btnR=btn.getBoundingClientRect();
+      iw.style.left=(logoR.right-hdrR.left+8)+'px';
+      iw.style.right=(hdrR.right-btnR.left+8)+'px';
+    }
+    wrap.classList.add('open');
+    if(hdr) hdr.classList.add('search-open');
+    setTimeout(function(){input.focus();},50);
+  }
+  function closeSearch(){
+    if(iw){iw.style.left='';iw.style.right='';}
+    wrap.classList.remove('open');
+    if(hdr) hdr.classList.remove('search-open');
+    input.value='';
+    drop.classList.remove('active');
+  }
+  btn.addEventListener('click',function(){
+    wrap.classList.contains('open') ? closeSearch() : openSearch();
+  });
+  document.addEventListener('click',function(e){
+    if(!wrap.contains(e.target) && !iw.contains(e.target)) closeSearch();
+  });
+  input.addEventListener('input',function(){
+    var q=this.value.trim().toLowerCase();
+    if(!q){ drop.classList.remove('active'); return; }
+    var res=TASKS.filter(function(t){ return t.title.toLowerCase().includes(q)||t.tag.toLowerCase().includes(q)||t.company.toLowerCase().includes(q); });
+    drop.innerHTML = res.length
+      ? res.slice(0,8).map(function(t){ return '<a href="task.html?id='+t.id+'" class="search-item"><span class="search-item-title">'+hi(t.title,q)+'</span><span class="search-item-meta">'+esc(t.tag)+' · '+esc(t.company)+' · '+esc(t.price)+'</span></a>'; }).join('')
+      : '<div class="search-empty">Ничего не найдено</div>';
+    drop.classList.add('active');
+  });
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Escape') closeSearch();
+  });
+})();
+</script>
+<script>
+(function(){
+  var statsSection = document.querySelector('.stats');
+  if (!statsSection) return;
+  var nums = statsSection.querySelectorAll('.num');
+  var animated = false;
+  var items = [];
+  nums.forEach(function(el) {
+    var raw = el.textContent;
+    var match = raw.match(/^(\d+)/);
+    if (!match) { items.push(null); return; }
+    items.push({ el: el, value: parseInt(match[1], 10), suffix: raw.slice(match[1].length) });
+  });
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function run() {
+    var duration = 1400, start = null;
+    function step(ts) {
+      if (!start) start = ts;
+      var t = Math.min((ts - start) / duration, 1);
+      var p = easeOut(t);
+      items.forEach(function(item) {
+        if (!item) return;
+        item.el.textContent = Math.round(item.value * p) + item.suffix;
+      });
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  var io = new IntersectionObserver(function(entries) {
+    if (entries[0].isIntersecting && !animated) {
+      animated = true;
+      run();
+      io.disconnect();
+    }
+  }, { threshold: 0.4 });
+  io.observe(statsSection);
+})();
+</script>
+<script src="registration.js"></script>
+<script>
+(function() {
+  var btn = document.querySelector('.btn-hero-tasks');
+  if (!btn) return;
+  var arrow = btn.querySelector('.btn-hero-tasks-arrow');
+  if (!arrow) return;
+  btn.addEventListener('mouseenter', function() {
+    var btnR = btn.getBoundingClientRect();
+    var arrowR = arrow.getBoundingClientRect();
+    arrow.style.transform = 'translateX(' + (btnR.right - 28 - arrowR.right) + 'px)';
+  });
+  btn.addEventListener('mouseleave', function() {
+    arrow.style.transform = '';
+  });
+})();
+</script>
+</body>
+</html>

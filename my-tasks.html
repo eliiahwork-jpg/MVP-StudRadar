@@ -1,0 +1,648 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Мои задачи — СтудРадар</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Manrope:wght@400;500;600;700&family=Tektur:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ===== My Tasks — additional styles ===== */
+
+    /* Allow flex layout in nav items for counter badge */
+    .cabinet-nav .cabinet-nav-item { display: flex; align-items: center; }
+
+    /* Inline counter — plain blue number */
+    .mt-counter {
+      margin-left: 6px;
+      color: #1153B5;
+      font-family: 'Manrope', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Task cards get a grey tint so they lift off the white card background */
+    .cabinet-main .task-card {
+      background: hsla(238, 90%, 8%, 0.04);
+    }
+
+    /* Stats row */
+    .mt-stats { display: flex; align-items: stretch; }
+    .mt-stat { flex: 1; padding: 4px 16px; text-align: center; }
+    .mt-stat + .mt-stat { border-left: 1.5px solid rgba(2,3,39,0.07); }
+    .mt-stat-num {
+      font-family: 'Tektur', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #020327;
+      letter-spacing: -0.02em;
+      display: block;
+      margin-bottom: 6px;
+      line-height: 1.1;
+    }
+    .mt-stat-num--blue { color: #1153B5; }
+    .mt-stat-label { font-family: 'Manrope', sans-serif; font-size: 13px; color: rgba(2,3,39,0.45); font-weight: 500; }
+    .mt-stat-rating-row { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 6px; }
+
+    /* Task list header */
+    .mt-list-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+    .mt-filters { display: flex; align-items: center; gap: 10px; }
+    .mt-search-wrap {
+      display: flex; align-items: center; gap: 8px;
+      height: 40px; padding: 0 14px;
+      background: rgba(2,3,39,0.04); border-radius: 100px;
+      transition: background .15s;
+    }
+    .mt-search-wrap:focus-within { background: rgba(17,83,181,0.07); }
+    .mt-search-wrap input {
+      border: none; background: none;
+      font-family: 'Manrope', sans-serif; font-size: 14px; color: #020327;
+      outline: none; width: 160px;
+    }
+    .mt-search-wrap input::placeholder { color: rgba(2,3,39,0.38); }
+
+    /* Sort pill */
+    .mt-sort-wrap { position: relative; display: flex; align-items: center; }
+    .mt-sort-select {
+      -webkit-appearance: none; appearance: none;
+      height: 40px; padding: 0 34px 0 14px;
+      background: rgba(2,3,39,0.04); border: none; border-radius: 100px;
+      font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; color: #020327;
+      cursor: pointer; outline: none; transition: background .15s;
+    }
+    .mt-sort-select:hover { background: rgba(2,3,39,0.07); }
+    .mt-sort-icon { position: absolute; right: 12px; pointer-events: none; color: rgba(2,3,39,0.45); }
+
+    /* Task list */
+    .mt-list { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Status badge on task card top-right */
+    .mt-status {
+      display: inline-flex; align-items: center;
+      height: 30px; padding: 0 14px; border-radius: 25px;
+      font-family: 'Manrope', sans-serif; font-weight: 500; font-size: 13px;
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* My-tasks card footer */
+    .mt-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding-top: 16px; border-top: 1px solid rgba(2,3,39,0.06); flex-wrap: wrap;
+    }
+    .mt-foot-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .mt-price {
+      font-family: 'Tektur', sans-serif; font-size: 22px; font-weight: 700;
+      color: #1153B5; letter-spacing: -0.02em; white-space: nowrap;
+    }
+
+    /* CTA button variants */
+    .mt-cta {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 40px; padding: 0 20px;
+      background: #020327; color: #fff; border: none; border-radius: 12px;
+      font-family: 'Tektur', sans-serif; font-size: 13px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em;
+      cursor: pointer; white-space: nowrap; transition: background .18s; text-decoration: none;
+    }
+    .mt-cta:hover { background: #1153B5; }
+    .mt-cta--chat { background: rgba(17,83,181,0.10); color: #1153B5; }
+    .mt-cta--chat:hover { background: rgba(17,83,181,0.18); }
+    .mt-cta--ghost { background: rgba(2,3,39,0.06); color: rgba(2,3,39,0.65); }
+    .mt-cta--ghost:hover { background: rgba(2,3,39,0.10); }
+
+    /* Messages badge */
+    .mt-msg-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 28px; padding: 0 10px;
+      background: rgba(221,84,68,0.08); border-radius: 100px;
+      font-family: 'Manrope', sans-serif; font-size: 12px; font-weight: 600;
+      color: #DD5444; white-space: nowrap; cursor: pointer; text-decoration: none;
+    }
+    .mt-msg-badge:hover { background: rgba(221,84,68,0.16); }
+
+    /* Empty state */
+    .mt-empty { padding: 48px 20px; text-align: center; }
+    .mt-empty-icon {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: rgba(2,3,39,0.05);
+      display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+    }
+    .mt-empty-title {
+      font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500;
+      color: rgba(2,3,39,0.50); margin: 0 auto 24px; max-width: 380px; line-height: 1.5;
+    }
+    .mt-empty-btn {
+      display: inline-flex; align-items: center;
+      height: 44px; padding: 0 24px; background: #1153B5; color: #fff;
+      border-radius: 12px; font-family: 'Tektur', sans-serif; font-size: 13px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      text-decoration: none; transition: background .18s;
+    }
+    .mt-empty-btn:hover { background: #0d439a; }
+
+    /* Toast */
+    .mt-toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #020327; color: #fff;
+      font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500;
+      padding: 14px 24px; border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(2,3,39,0.22);
+      opacity: 0; transition: opacity .3s, transform .3s;
+      z-index: 9998; white-space: nowrap; pointer-events: none;
+    }
+    .mt-toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .mt-stats { flex-wrap: wrap; }
+      .mt-stat { min-width: 50%; padding: 10px 8px; border-left: none !important; }
+      .mt-stat:nth-child(2) { border-left: 1.5px solid rgba(2,3,39,0.07) !important; }
+      .mt-list-head { flex-direction: column; align-items: flex-start; }
+      .mt-filters { width: 100%; }
+      .mt-search-wrap input { width: 120px; }
+    }
+    @media (max-width: 540px) {
+      .mt-foot-right { width: 100%; justify-content: space-between; }
+      .mt-cta { flex: 1; }
+      .mt-price { font-size: 20px; }
+    }
+  </style>
+</head>
+<body class="cabinet-body" data-screen-label="08 Мои задачи">
+
+<!-- ===== HEADER ===== -->
+<header class="feed-header">
+  <a href="index.html" class="feed-logo">
+    <span class="feed-logo-mark"><img src="assets/logo.svg" alt=""/></span>
+    <span class="feed-logo-text">СтудРадар</span>
+  </a>
+
+  <nav class="feed-nav" aria-label="Меню">
+    <a href="catalog.html" class="feed-chip">
+      <svg class="feed-chip-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M15.625 2.5H12.7922C12.441 2.10681 12.0108 1.79223 11.5296 1.57684C11.0484 1.36145 10.5272 1.25011 10 1.25011C9.47282 1.25011 8.95158 1.36145 8.47041 1.57684C7.98924 1.79223 7.55899 2.10681 7.20781 2.5H4.375C4.04348 2.5 3.72554 2.6317 3.49112 2.86612C3.2567 3.10054 3.125 3.41848 3.125 3.75V16.875C3.125 17.2065 3.2567 17.5245 3.49112 17.7589C3.72554 17.9933 4.04348 18.125 4.375 18.125H15.625C15.9565 18.125 16.2745 17.9933 16.5089 17.7589C16.7433 17.5245 16.875 17.2065 16.875 16.875V3.75C16.875 3.41848 16.7433 3.10054 16.5089 2.86612C16.2745 2.6317 15.9565 2.5 15.625 2.5ZM10 2.5C10.663 2.5 11.2989 2.76339 11.7678 3.23223C12.2366 3.70107 12.5 4.33696 12.5 5H7.5C7.5 4.33696 7.76339 3.70107 8.23223 3.23223C8.70107 2.76339 9.33696 2.5 10 2.5ZM12.5 12.5H7.5C7.33424 12.5 7.17527 12.4342 7.05806 12.3169C6.94085 12.1997 6.875 12.0408 6.875 11.875C6.875 11.7092 6.94085 11.5503 7.05806 11.4331C7.17527 11.3159 7.33424 11.25 7.5 11.25H12.5C12.6658 11.25 12.8247 11.3159 12.9419 11.4331C13.0592 11.5503 13.125 11.7092 13.125 11.875C13.125 12.0408 13.0592 12.1997 12.9419 12.3169C12.8247 12.4342 12.6658 12.5 12.5 12.5ZM12.5 10H7.5C7.33424 10 7.17527 9.93415 7.05806 9.81694C6.94085 9.69973 6.875 9.54076 6.875 9.375C6.875 9.20924 6.94085 9.05027 7.05806 8.93306C7.17527 8.81585 7.33424 8.75 7.5 8.75H12.5C12.6658 8.75 12.8247 8.81585 12.9419 8.93306C13.0592 9.05027 13.125 9.20924 13.125 9.375C13.125 9.54076 13.0592 9.69973 12.9419 9.81694C12.8247 9.93415 12.6658 10 12.5 10Z"/></svg>
+      <span>Лента задач</span>
+    </a>
+    <a href="my-tasks.html" class="feed-chip is-active">
+      <svg class="feed-chip-icon" width="20" height="20" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M1.49987 13.8752L15.4999 21.8752C15.651 21.9616 15.822 22.007 15.9961 22.007C16.1702 22.007 16.3412 21.9616 16.4924 21.8752L30.4924 13.8752C30.6457 13.7878 30.7731 13.6614 30.8618 13.5088C30.9504 13.3562 30.9971 13.1829 30.9971 13.0064C30.9971 12.83 30.9504 12.6566 30.8618 12.5041C30.7731 12.3515 30.6457 12.2251 30.4924 12.1377L16.4924 4.13768C16.3412 4.0513 16.1702 4.00586 15.9961 4.00586C15.822 4.00586 15.651 4.0513 15.4999 4.13768L1.49987 12.1377C1.34656 12.2251 1.21911 12.3515 1.13046 12.5041C1.04181 12.6566 0.995117 12.83 0.995117 13.0064C0.995117 13.1829 1.04181 13.3562 1.13046 13.5088C1.21911 13.6614 1.34656 13.7878 1.49987 13.8752Z"/><path d="M29.5002 17.1312L16.0002 24.8487L2.50019 17.1312C2.38569 17.0656 2.25938 17.0231 2.12847 17.0063C1.99757 16.9894 1.86462 16.9985 1.73723 17.0331C1.60984 17.0676 1.4905 17.1269 1.38602 17.2075C1.28154 17.2882 1.19397 17.3886 1.12831 17.5031C1.06265 17.6176 1.02019 17.7439 1.00334 17.8748C0.986491 18.0057 0.995593 18.1387 1.03013 18.2661C1.06466 18.3935 1.12394 18.5128 1.2046 18.6173C1.28525 18.7218 1.38569 18.8093 1.50019 18.875L15.5002 26.875C15.6513 26.9614 15.8224 27.0068 15.9964 27.0068C16.1705 27.0068 16.3416 26.9614 16.4927 26.875L30.4927 18.875C30.6068 18.8098 30.7069 18.7228 30.7874 18.619C30.8678 18.5151 30.927 18.3964 30.9616 18.2696C30.9962 18.1429 31.0055 18.0106 30.989 17.8802C30.9724 17.7499 30.9304 17.6241 30.8652 17.51C30.8 17.3959 30.713 17.2958 30.6091 17.2153C30.5053 17.1348 30.3866 17.0756 30.2598 17.041C30.1331 17.0065 30.0008 16.9972 29.8704 17.0137C29.7401 17.0303 29.6143 17.0723 29.5002 17.1375V17.1312Z"/></svg>
+      <span>Мои задачи</span>
+    </a>
+    <a href="#chats" class="feed-chip">
+      <svg class="feed-chip-icon" width="20" height="20" viewBox="0 0 256 256" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M132,24A100.11,100.11,0,0,0,32,124v84.33A15.69,15.69,0,0,0,47.67,224H132a100,100,0,0,0,0-200Zm32,128H100a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H100a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"/></svg>
+      <span>Чаты</span>
+      <span class="feed-counter">3</span>
+    </a>
+    <a href="#wallet" class="feed-chip">
+      <svg class="feed-chip-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16.875 5.625H4.375C4.20924 5.625 4.05027 5.55915 3.93306 5.44194C3.81585 5.32473 3.75 5.16576 3.75 5C3.75 4.83424 3.81585 4.67527 3.93306 4.55806C4.05027 4.44085 4.20924 4.375 4.375 4.375H15C15.1658 4.375 15.3247 4.30915 15.4419 4.19194C15.5592 4.07473 15.625 3.91576 15.625 3.75C15.625 3.58424 15.5592 3.42527 15.4419 3.30806C15.3247 3.19085 15.1658 3.125 15 3.125H4.375C3.87772 3.125 3.40081 3.32254 3.04917 3.67417C2.69754 4.02581 2.5 4.50272 2.5 5V15C2.5 15.4973 2.69754 15.9742 3.04917 16.3258C3.40081 16.6775 3.87772 16.875 4.375 16.875H16.875C17.2065 16.875 17.5245 16.7433 17.7589 16.5089C17.9933 16.2745 18.125 15.9565 18.125 15.625V6.875C18.125 6.54348 17.9933 6.22554 17.7589 5.99112C17.5245 5.7567 17.2065 5.625 16.875 5.625ZM14.0625 11.875C13.8771 11.875 13.6958 11.82 13.5417 11.717C13.3875 11.614 13.2673 11.4676 13.1964 11.2963C13.1254 11.125 13.1068 10.9365 13.143 10.7546C13.1792 10.5727 13.2685 10.4057 13.3996 10.2746C13.5307 10.1435 13.6977 10.0542 13.8796 10.018C14.0615 9.98184 14.25 10.0004 14.4213 10.0714C14.5926 10.1423 14.739 10.2625 14.842 10.4167C14.945 10.5708 15 10.7521 15 10.9375C15 11.1861 14.9012 11.4246 14.7254 11.6004C14.5496 11.7762 14.3111 11.875 14.0625 11.875Z"/></svg>
+      <span>500&nbsp;₽</span>
+    </a>
+  </nav>
+
+  <div class="feed-user-wrap">
+    <button type="button" class="feed-user" aria-haspopup="menu" aria-expanded="false" id="userBtn">
+      <span class="feed-user-avatar"></span>
+      <span class="feed-user-name"></span>
+      <svg class="feed-user-caret" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="feed-user-menu" role="menu" id="userMenu" hidden>
+      <a href="profile.html" role="menuitem">Профиль</a>
+      <a href="documents.html" role="menuitem">Документы</a>
+      <a href="settings.html" role="menuitem">Настройки</a>
+      <button type="button" class="feed-user-menu-logout" data-logout>Выйти</button>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CABINET ===== -->
+<main class="cabinet">
+
+  <!-- Left: Status tab navigation -->
+  <aside class="cabinet-nav" id="tabNav" aria-label="Статусы задач">
+    <!-- Rendered by JS -->
+  </aside>
+
+  <!-- Right: Content -->
+  <div class="cabinet-main">
+
+    <!-- Urgent alert banner (shown conditionally) -->
+    <div id="urgentBanner" style="display:none;"></div>
+
+    <!-- Task list -->
+    <section class="cabinet-card">
+      <div class="mt-list-head">
+        <h2 class="cabinet-card-title" id="tabTitle">В работе</h2>
+        <div class="mt-filters" id="filterBar">
+          <label class="mt-search-wrap" for="searchInput">
+            <svg width="15" height="15" viewBox="0 0 256 256" fill="rgba(2,3,39,0.35)" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.07a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>
+            <input type="search" id="searchInput" placeholder="Поиск по задачам" autocomplete="off"/>
+          </label>
+          <div class="mt-sort-wrap">
+            <select id="sortSelect" class="mt-sort-select">
+              <option value="new">Сначала новые</option>
+              <option value="deadline">По дедлайну</option>
+              <option value="price_desc">По сумме ↓</option>
+              <option value="price_asc">По сумме ↑</option>
+            </select>
+            <svg class="mt-sort-icon" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="taskList" class="mt-list"></div>
+    </section>
+
+  </div>
+</main>
+
+<!-- Toast notification -->
+<div id="mt-toast" class="mt-toast" role="status" aria-live="polite"></div>
+
+<script src="shared.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ── Mock data ───────────────────────────────────────────────────────────────
+  var LS_KEY = 'studradar_mytasks_v1';
+  var NOW = Date.now();
+  var DEFAULT_TASKS = [
+    { id:1, status:'inprogress', urgent:true,  category:'Ивенты', title:'Сопровождение гостей форума «IT-Форум»',              people:10, address:'КВЦ Югра-Экспо',        date:'12–13 июня 2026', deadlineTs: NOW + 8*3600*1000,      price:4500, customer:'КВЦ «Югра-Экспо»',      customerRating:4.9, messages:2 },
+    { id:2, status:'inprogress', urgent:false, category:'SMM',    title:'Ведение Instagram-аккаунта для кофейни',              people:1,  address:'Удалённо',              date:'1–30 июня 2026',  deadlineTs: NOW + 5*24*3600*1000,   price:3200, customer:'Кофейня «Брейк»',       customerRating:4.7, messages:0 },
+    { id:3, status:'responses',  urgent:false, category:'IT',     title:'Вёрстка лендинга для строительной компании',          people:1,  address:'Удалённо',              date:'до 20 июня 2026',                                       price:8000, customer:'СтройГрупп',            customerRating:4.8, messages:1 },
+    { id:4, status:'review',     urgent:false, category:'Дизайн', title:'Разработка фирменного стиля для фитнес-клуба',        people:1,  address:'Удалённо',              date:'до 15 июня 2026',                                       price:6500, customer:'FitLife Югра',          customerRating:5.0, messages:0 },
+    { id:5, status:'done',       urgent:false, category:'Ивенты', title:'Регистрация участников конференции «ЭдьюТех»',        people:5,  address:'Студенческая ул., 19', date:'5 мая 2026',                                            price:2500, customer:'ЮгорскийГУ',           customerRating:4.9, messages:0, reviewed:false },
+    { id:6, status:'done',       urgent:false, category:'SMM',    title:'Создание контент-плана на май',                       people:1,  address:'Удалённо',              date:'апрель 2026',                                           price:3800, customer:'МаркетПлюс',           customerRating:4.6, messages:0, reviewed:true  },
+    { id:7, status:'cancelled',  urgent:false, category:'IT',     title:'Настройка таргетированной рекламы ВКонтакте',         people:1,  address:'Удалённо',              date:'март 2026',                                             price:4000, customer:'МаркетПлюс',           customerRating:4.5, messages:0 },
+  ];
+
+  // ── Tab config ──────────────────────────────────────────────────────────────
+  var TABS = [
+    { id:'inprogress', label:'В работе',     statuses:['inprogress','review'] },
+    { id:'responses',  label:'Отклики',      statuses:['responses'] },
+    { id:'favorites',  label:'Избранное',    statuses:['favorites'] },
+    { id:'done',       label:'Завершённые',  statuses:['done'] },
+    { id:'cancelled',  label:'Отменённые',   statuses:['cancelled'] },
+  ];
+
+  var EMPTY_MSG = {
+    inprogress:'Сейчас нет задач в работе. Найдите подходящую в Ленте задач.',
+    responses: 'У вас пока нет активных откликов. Откликайтесь на задачи в Ленте.',
+    favorites: 'Вы ещё не добавили задачи в избранное.',
+    done:      'Здесь будут появляться выполненные задачи и оплаты.',
+    cancelled: 'Отменённых задач нет.',
+  };
+
+  // ── State ───────────────────────────────────────────────────────────────────
+  var currentTab = 'inprogress';
+  var searchQ    = '';
+  var sortMode   = 'new';
+
+  // ── Favorites storage ────────────────────────────────────────────────────────
+  function readFavorites() {
+    try { var r = localStorage.getItem('studradar_favorites_v1'); return r ? JSON.parse(r) : []; } catch(e) { return []; }
+  }
+  function saveFavoritesLS(favs) {
+    try { localStorage.setItem('studradar_favorites_v1', JSON.stringify(favs)); } catch(e) {}
+  }
+
+  // ── Storage ─────────────────────────────────────────────────────────────────
+  function loadTasks() {
+    try { var r = localStorage.getItem(LS_KEY); if (r) return JSON.parse(r); } catch(e) {}
+    var d = JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    saveTasks(d); return d;
+  }
+  function saveTasks(t) { localStorage.setItem(LS_KEY, JSON.stringify(t)); }
+
+  // ── Helpers ──────────────────────────────────────────────────────────────────
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function fmtPrice(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+
+  function showToast(msg) {
+    var t = document.getElementById('mt-toast');
+    t.textContent = msg; t.classList.add('is-visible');
+    setTimeout(function(){ t.classList.remove('is-visible'); }, 2600);
+  }
+
+  function deadlineInfo(task) {
+    if (!task.deadlineTs) return null;
+    var diff = task.deadlineTs - Date.now();
+    if (diff < 0) return { text:'Дедлайн истёк', urgent:true };
+    var h = Math.floor(diff / 3600000);
+    if (h < 24) return { text:'Дедлайн через ' + h + ' ч', urgent:true };
+    var d = Math.floor(h / 24);
+    return { text:'Дедлайн через ' + d + ' д', urgent: d <= 2 };
+  }
+
+  // ── Status config ────────────────────────────────────────────────────────────
+  function statusCfg(task) {
+    var s = task.status;
+    if (s === 'inprogress') {
+      var dl = deadlineInfo(task);
+      if (dl && dl.urgent && task.deadlineTs > Date.now()) {
+        return { bg:'rgba(221,84,68,0.10)', color:'#DD5444', label:dl.text, ctaLabel:'Сдать работу', ctaCls:'mt-cta', action:'submit' };
+      }
+      return { bg:'rgba(17,83,181,0.10)', color:'#1153B5', label:'В работе', ctaLabel:'Сдать работу', ctaCls:'mt-cta', action:'submit' };
+    }
+    if (s === 'responses') return { bg:'rgba(2,3,39,0.06)', color:'rgba(2,3,39,0.55)', label:'Ожидает ответа', ctaLabel:'Открыть чат', ctaCls:'mt-cta mt-cta--chat', action:'chat' };
+    if (s === 'review')    return { bg:'hsla(38,100%,50%,0.12)', color:'#8a5c00', label:'На проверке', ctaLabel:'Открыть чат', ctaCls:'mt-cta mt-cta--chat', action:'chat' };
+    if (s === 'done') {
+      var rev = task.reviewed;
+      return { bg:'rgba(22,163,74,0.10)', color:'#16a34a', label:'Оплачено', ctaLabel: rev ? 'Подробнее' : 'Оставить отзыв', ctaCls: rev ? 'mt-cta mt-cta--ghost' : 'mt-cta', action: rev ? 'details' : 'review' };
+    }
+    if (s === 'favorites') return { bg:'rgba(221,84,68,0.08)', color:'#DD5444', label:'В избранном', ctaLabel:'Откликнуться', ctaCls:'mt-cta', action:'apply' };
+    if (s === 'cancelled') {
+      if (task.dispute) return { bg:'rgba(220,38,38,0.10)', color:'#dc2626', label:'Спор', ctaLabel:'Подробнее', ctaCls:'mt-cta mt-cta--ghost', action:'details' };
+      return { bg:'rgba(2,3,39,0.06)', color:'rgba(2,3,39,0.55)', label:'Отменено', ctaLabel:'Подробнее', ctaCls:'mt-cta mt-cta--ghost', action:'details' };
+    }
+    return { bg:'rgba(2,3,39,0.06)', color:'rgba(2,3,39,0.55)', label:s, ctaLabel:'Подробнее', ctaCls:'mt-cta mt-cta--ghost', action:'details' };
+  }
+
+  // ── SVG icons ────────────────────────────────────────────────────────────────
+  var ICO = {
+    people:   '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.00816 11.547C5.01028 11.5893 5.00377 11.6317 4.98901 11.6714C4.97426 11.7111 4.95158 11.7474 4.92235 11.7781C4.89312 11.8088 4.85794 11.8333 4.81897 11.8499C4.78 11.8666 4.73805 11.8752 4.69566 11.8751H1.24879C1.10772 11.8753 0.970732 11.8278 0.860095 11.7403C0.749458 11.6528 0.671682 11.5304 0.639413 11.3931C0.61932 11.2991 0.620246 11.2018 0.642125 11.1082C0.664005 11.0146 0.706296 10.927 0.765975 10.8517C1.31739 10.1204 2.04901 9.54464 2.88941 9.18059C2.52045 8.84418 2.23746 8.42427 2.06416 7.95601C1.89086 7.48775 1.83228 6.98478 1.89333 6.48922C1.95438 5.99367 2.13329 5.51996 2.41507 5.10776C2.69685 4.69557 3.07329 4.35689 3.51287 4.1201C3.95246 3.88332 4.44238 3.7553 4.94161 3.74679C5.44084 3.73828 5.93484 3.84952 6.38224 4.07118C6.82963 4.29285 7.21741 4.61849 7.51307 5.02084C7.80874 5.42319 8.00369 5.89053 8.0816 6.38371C8.09166 6.45003 8.07978 6.51783 8.04777 6.57678C8.01576 6.63572 7.96536 6.6826 7.90426 6.71028C7.03737 7.11104 6.30321 7.7514 5.7884 8.5558C5.27359 9.36021 4.99961 10.2951 4.99879 11.2501C4.99879 11.3501 4.99879 11.4486 5.00816 11.547ZM19.2269 10.8509C18.6768 10.1205 17.9468 9.54502 17.1082 9.18059C17.4771 8.84418 17.7601 8.42427 17.9334 7.95601C18.1067 7.48775 18.1653 6.98478 18.1042 6.48922C18.0432 5.99367 17.8643 5.51996 17.5825 5.10776C17.3007 4.69557 16.9243 4.35689 16.4847 4.1201C16.0451 3.88332 15.5552 3.7553 15.056 3.74679C14.5567 3.73828 14.0627 3.84952 13.6153 4.07118C13.1679 4.29285 12.7802 4.61849 12.4845 5.02084C12.1888 5.42319 11.9939 5.89053 11.916 6.38371C11.9059 6.45003 11.9178 6.51783 11.9498 6.57678C11.9818 6.63572 12.0322 6.6826 12.0933 6.71028C12.9602 7.11104 13.6944 7.7514 14.2092 8.5558C14.724 9.36021 14.998 10.2951 14.9988 11.2501C14.9988 11.3501 14.9988 11.4486 14.9894 11.547C14.9873 11.5893 14.9938 11.6317 15.0086 11.6714C15.0233 11.7111 15.046 11.7474 15.0752 11.7781C15.1045 11.8088 15.1396 11.8333 15.1786 11.8499C15.2176 11.8666 15.2595 11.8752 15.3019 11.8751H18.7488C18.8899 11.8753 19.0268 11.8278 19.1375 11.7403C19.2481 11.6528 19.3259 11.5304 19.3582 11.3931C19.3784 11.2989 19.3774 11.2014 19.3554 11.1077C19.3334 11.0139 19.2908 10.9262 19.2308 10.8509H19.2269ZM12.2738 14.2243C12.8961 13.7477 13.3534 13.0881 13.5815 12.3382C13.8095 11.5883 13.7969 10.7857 13.5453 10.0434C13.2936 9.30104 12.8157 8.65618 12.1787 8.19947C11.5417 7.74275 10.7775 7.49713 9.99371 7.49713C9.20987 7.49713 8.44574 7.74275 7.80871 8.19947C7.17167 8.65618 6.69377 9.30104 6.44216 10.0434C6.19055 10.7857 6.17789 11.5883 6.40595 12.3382C6.63401 13.0881 7.09133 13.7477 7.71363 14.2243C6.60936 14.7028 5.68728 15.5222 5.08238 16.5626C5.02752 16.6576 4.99864 16.7654 4.99865 16.8752C4.99865 16.9849 5.02754 17.0927 5.08242 17.1877C5.13729 17.2827 5.21621 17.3616 5.31124 17.4164C5.40627 17.4713 5.51407 17.5001 5.62379 17.5001H14.3738C14.4835 17.5001 14.5913 17.4713 14.6863 17.4164C14.7814 17.3616 14.8603 17.2827 14.9152 17.1877C14.97 17.0927 14.9989 16.9849 14.9989 16.8752C14.9989 16.7654 14.9701 16.6576 14.9152 16.5626C14.309 15.5215 13.3852 14.7021 12.2793 14.2243H12.2738Z"/></svg>',
+    location: '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5A6.5 6.5 0 0 0 3.5 8c0 4.875 6.5 10 6.5 10s6.5-5.125 6.5-10A6.5 6.5 0 0 0 10 1.5Zm0 8.5a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg>',
+    calendar: '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16 3.5h-1.5V2.5a.75.75 0 1 0-1.5 0v1H6.5V2.5a.75.75 0 1 0-1.5 0v1H4A1.5 1.5 0 0 0 2.5 5v11A1.5 1.5 0 0 0 4 17.5h12a1.5 1.5 0 0 0 1.5-1.5V5A1.5 1.5 0 0 0 16 3.5Zm0 12.5H4V8h12v8Z"/></svg>',
+    clock:    '<svg width="18" height="18" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 1.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm0 15.5a7 7 0 1 1 0-14 7 7 0 0 1 0 14Zm.75-7.44V6a.75.75 0 0 0-1.5 0v4a.75.75 0 0 0 .22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28Z"/></svg>',
+    bolt:     '<svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M8 0L1.5 8h4l-1 6L11 6H7l1-6Z"/></svg>',
+    chat:     '<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M132,24A100.11,100.11,0,0,0,32,124v84.33A15.69,15.69,0,0,0,47.67,224H132a100,100,0,0,0,0-200Zm32,128H100a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Zm0-32H100a8,8,0,0,1,0-16h64a8,8,0,0,1,0,16Z"/></svg>',
+    star:     '<svg width="13" height="13" viewBox="0 0 14 14" fill="#1153B5" aria-hidden="true"><path d="M7 1l1.85 3.75L13 5.4l-3 2.92.7 4.13L7 10.5l-3.7 1.95L4 8.32 1 5.4l4.15-.65L7 1Z"/></svg>',
+    empty:    '<svg width="30" height="30" viewBox="0 0 256 256" fill="rgba(2,3,39,0.22)" aria-hidden="true"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Z"/></svg>',
+  };
+
+  // ── Make task card ────────────────────────────────────────────────────────────
+  function makeCard(task) {
+    var cfg = statusCfg(task);
+    var dl  = deadlineInfo(task);
+
+    // Meta row
+    var metaHtml = '';
+    if (task.people)  metaHtml += '<li style="display:inline-flex;align-items:center;gap:5px;color:rgba(17,83,181,0.55);">' + ICO.people   + '<span style="color:rgba(2,3,39,0.72);">' + esc(task.people) + ' чел.</span></li>';
+    if (task.address) metaHtml += '<li style="display:inline-flex;align-items:center;gap:5px;color:rgba(17,83,181,0.55);">' + ICO.location + '<span style="color:rgba(2,3,39,0.72);">' + esc(task.address) + '</span></li>';
+    if (task.date)    metaHtml += '<li style="display:inline-flex;align-items:center;gap:5px;color:rgba(17,83,181,0.55);">' + ICO.calendar + '<span style="color:rgba(2,3,39,0.72);">' + esc(task.date) + '</span></li>';
+    
+    var msgHtml = task.messages > 0
+      ? '<a href="#chats" class="mt-msg-badge">' + ICO.chat + task.messages + ' новых</a>'
+      : '';
+
+    var dlPill = '';
+    if (dl) {
+      var dlBg  = dl.urgent ? 'rgba(221,84,68,0.08)' : 'rgba(2,3,39,0.06)';
+      var dlClr = dl.urgent ? '#DD5444' : 'rgba(2,3,39,0.55)';
+      dlPill = '<span style="display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:25px;background:' + dlBg + ';color:' + dlClr + ';font-size:13px;font-weight:500;">' + ICO.clock + esc(dl.text) + '</span>';
+    }    var el = document.createElement('article');
+    el.className = 'task-card';
+    el.setAttribute('data-task-id', task.id);
+    el.style.cursor = 'pointer';
+
+    el.innerHTML =
+      '<header class="task-card-head">'
+        + '<div class="task-card-badges">'
+          + (task.urgent ? '<span class="task-badge task-badge--urgent">' + ICO.bolt + ' Срочно</span>' : '')
+          + '<span class="task-tag task-tag--cat">' + esc(task.category) + '</span>'
+          + dlPill
+        + '</div>'
+        + (task.status === 'favorites'
+            ? '<button type="button" class="task-icon-btn is-active" style="width:26px;height:26px;flex-shrink:0;" data-action="unfav" data-task-id="' + task.id + '" aria-label="Убрать из избранного"><svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M14.5 3.25c-1.7 0-3.18.73-4.13 1.97-.93-1.24-2.42-1.97-4.12-1.97A5.13 5.13 0 0 0 1.25 8.38c0 5.75 7.45 9.87 8.35 10.36a.75.75 0 0 0 .73 0c.9-.49 8.42-4.61 8.42-10.36a5.13 5.13 0 0 0-5.13-5.13Z"/></svg></button>'
+            : '<span class="mt-status" style="background:' + cfg.bg + ';color:' + cfg.color + ';">' + esc(cfg.label) + '</span>')
+      + '</header>'
+      + '<div class="task-card-main">'
+        + '<div class="task-card-desc">'
+          + '<h3 class="task-card-title">' + esc(task.title) + '</h3>'
+          + '<ul class="task-card-meta">' + metaHtml + '</ul>'
+        + '</div>'
+      + '</div>'
+      + '<footer class="mt-foot">'
+        + '<div class="task-card-venue">'
+          + '<span class="task-card-venue-img"></span>'
+          + '<div class="task-card-venue-meta">'
+            + '<span class="task-card-venue-name">' + esc(task.customer) + '</span>'
+            + '<span class="task-card-venue-rating" style="display:inline-flex;align-items:center;gap:3px;">' + ICO.star + ' ' + task.customerRating + '</span>'
+          + '</div>'
+        + '</div>'
+        + '<div class="mt-foot-right">'
+          + msgHtml
+          + '<span class="mt-price">' + fmtPrice(task.price) + '</span>'
+          + '<button type="button" class="' + cfg.ctaCls + '" data-action="' + cfg.action + '" data-task-id="' + task.id + '">' + esc(cfg.ctaLabel) + '</button>'
+        + '</div>'
+      + '</footer>';
+
+    el.addEventListener('click', function (e) {
+      if (!e.target.closest('.mt-cta') && !e.target.closest('.mt-msg-badge')) {
+        window.location.href = 'task.html?from=mytasks&tab=' + currentTab;
+      }
+    });
+
+    el.querySelectorAll('[data-action]').forEach(function(btn) {
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        handleAction(parseInt(btn.getAttribute('data-task-id')), btn.getAttribute('data-action'));
+      });
+    });
+
+    return el;
+  }
+
+  // ── Handle CTA actions ───────────────────────────────────────────────────────
+  function handleAction(taskId, action) {
+    if (action === 'unfav') {
+      var favs = readFavorites().filter(function(f){ return f.id !== taskId; });
+      saveFavoritesLS(favs);
+      showToast('Убрано из избранного');
+      renderAll();
+      return;
+    }
+    if (action === 'apply') {
+      showToast('Переходим к задаче…');
+      setTimeout(function(){ window.location.href = 'catalog.html'; }, 700);
+      return;
+    }
+
+    var tasks = loadTasks();
+    var task  = tasks.filter(function(t){ return t.id === taskId; })[0];
+    if (!task) return;
+
+    if (action === 'submit') {
+      task.status = 'review';
+      saveTasks(tasks);
+      showToast('Работа отправлена на проверку');
+      currentTab = 'review';
+      renderAll();
+    } else if (action === 'chat') {
+      showToast('Открываем чат…');
+    } else if (action === 'review') {
+      task.reviewed = true;
+      saveTasks(tasks);
+      showToast('Отзыв опубликован. Спасибо!');
+      renderAll();
+    } else {
+      window.location.href = 'task.html?from=mytasks&tab=' + currentTab;
+    }
+  }
+
+  // ── Count tasks per tab ──────────────────────────────────────────────────────
+  function tabCounts(tasks) {
+    var c = {};
+    TABS.forEach(function(tab) {
+      if (tab.id === 'favorites') {
+        c[tab.id] = readFavorites().length;
+      } else {
+        c[tab.id] = tasks.filter(function(t){ return tab.statuses.indexOf(t.status) >= 0; }).length;
+      }
+    });
+    return c;
+  }
+
+  // ── Default tab on load ──────────────────────────────────────────────────────
+  function pickDefaultTab(tasks) {
+    if (tasks.some(function(t){ return t.status === 'inprogress'; })) return 'inprogress';
+    if (tasks.some(function(t){ return t.status === 'responses';  })) return 'responses';
+    return 'inprogress';
+  }
+
+  // ── Render tab nav ───────────────────────────────────────────────────────────
+  function renderNav(tasks) {
+    var counts = tabCounts(tasks);
+    var nav = document.getElementById('tabNav');
+    nav.innerHTML = '';
+    TABS.forEach(function(tab) {
+      var a = document.createElement('a');
+      a.href = '#';
+      a.className = 'cabinet-nav-item' + (tab.id === currentTab ? ' is-active' : '');
+      a.setAttribute('data-tab', tab.id);
+      a.textContent = tab.label;
+      if (counts[tab.id] > 0) {
+        var num = document.createElement('span');
+        num.className = 'mt-counter';
+        num.textContent = counts[tab.id];
+        a.appendChild(num);
+      }
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        currentTab = tab.id;
+        renderAll();
+      });
+      nav.appendChild(a);
+    });
+  }
+
+  // ── Render stats ─────────────────────────────────────────────────────────────
+  function renderStats(tasks) {
+    var active = tasks.filter(function(t){ return ['inprogress','responses','review'].indexOf(t.status) >= 0; }).length;
+    var earned = tasks.filter(function(t){ return t.status === 'done'; }).reduce(function(s,t){ return s + t.price; }, 0);
+    document.getElementById('statsRow').innerHTML =
+      '<div class="mt-stat"><span class="mt-stat-num">' + active + '</span><span class="mt-stat-label">Активных задач</span></div>'
+      + '<div class="mt-stat"><span class="mt-stat-num mt-stat-num--blue">' + fmtPrice(earned) + '</span><span class="mt-stat-label">Заработано всего</span></div>'
+      + '<div class="mt-stat"><div class="mt-stat-rating-row">' + ICO.star.replace('width="13" height="13"','width="20" height="20"') + '<span class="mt-stat-num" style="margin-bottom:0;font-size:26px;">4.9</span></div><span class="mt-stat-label">(60 отзывов)</span></div>';
+  }
+
+  // ── Render urgent banner ──────────────────────────────────────────────────────
+  function renderBanner(tasks) {
+    var banner = document.getElementById('urgentBanner');
+    var urgent = tasks.filter(function(t){
+      return t.status === 'inprogress' && t.deadlineTs && t.deadlineTs > Date.now() && (t.deadlineTs - Date.now()) < 24*3600*1000;
+    }).sort(function(a,b){ return a.deadlineTs - b.deadlineTs; })[0];
+
+    if (!urgent) { banner.style.display = 'none'; return; }
+    var h = Math.floor((urgent.deadlineTs - Date.now()) / 3600000);
+    banner.style.cssText = 'background:hsla(38,100%,50%,0.08);border:1.5px solid hsla(38,100%,50%,0.28);border-radius:24px;padding:20px 28px;';
+    banner.innerHTML =
+      '<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">'
+        + '<div style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;">'
+          + '<div style="width:40px;height:40px;border-radius:12px;background:hsla(38,100%,50%,0.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'
+            + '<svg width="20" height="20" viewBox="0 0 256 256" fill="#B07400"><path d="M236.8,188.09,149.35,36.22a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM120,104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm8,88a12,12,0,1,1,12-12A12,12,0,0,1,128,192Z"/></svg>'
+          + '</div>'
+          + '<div>'
+            + '<div style="font-family:\'Manrope\',sans-serif;font-size:15px;font-weight:700;color:#020327;margin-bottom:2px;">Дедлайн через ' + h + ' ч: «' + esc(urgent.title) + '»</div>'
+            + '<div style="font-family:\'Manrope\',sans-serif;font-size:14px;color:rgba(2,3,39,0.60);line-height:1.4;">Успейте сдать работу вовремя, чтобы получить оплату</div>'
+          + '</div>'
+        + '</div>'
+        + '<button type="button" id="bannerOpenBtn" style="display:inline-flex;align-items:center;height:44px;padding:0 20px;background:#1153B5;color:#fff;border:none;border-radius:12px;font-family:\'Manrope\',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s;" onmouseover="this.style.background=\'#0d439a\'" onmouseout="this.style.background=\'#1153B5\'">Открыть задачу</button>'
+      + '</div>';
+
+    document.getElementById('bannerOpenBtn').addEventListener('click', function() {
+      currentTab = 'inprogress';
+      renderAll();
+    });
+  }
+
+  // ── Filter & sort ────────────────────────────────────────────────────────────
+  function filteredTasks(tasks) {
+    var tab = TABS.filter(function(t){ return t.id === currentTab; })[0];
+    var r = currentTab === 'favorites'
+      ? readFavorites()
+      : tasks.filter(function(t){ return tab.statuses.indexOf(t.status) >= 0; });
+    if (searchQ.trim()) {
+      var q = searchQ.trim().toLowerCase();
+      r = r.filter(function(t){
+        return t.title.toLowerCase().indexOf(q) >= 0
+          || t.category.toLowerCase().indexOf(q) >= 0
+          || t.customer.toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    if (sortMode === 'deadline') {
+      r = r.slice().sort(function(a,b){ return (a.deadlineTs||Infinity) - (b.deadlineTs||Infinity); });
+    } else if (sortMode === 'price_desc') {
+      r = r.slice().sort(function(a,b){ return b.price - a.price; });
+    } else if (sortMode === 'price_asc') {
+      r = r.slice().sort(function(a,b){ return a.price - b.price; });
+    } else {
+      r = r.slice().reverse(); // newest first
+    }
+    return r;
+  }
+
+  // ── Render task list ──────────────────────────────────────────────────────────
+  function renderTasks(tasks) {
+    var list  = document.getElementById('taskList');
+    var title = document.getElementById('tabTitle');
+    var tab   = TABS.filter(function(t){ return t.id === currentTab; })[0];
+    title.textContent = tab.label;
+
+    var items = filteredTasks(tasks);
+    list.innerHTML = '';
+
+    if (items.length === 0) {
+      var empty = document.createElement('div');
+      empty.className = 'mt-empty';
+      empty.innerHTML =
+        '<div class="mt-empty-icon">' + ICO.empty + '</div>'
+        + '<p class="mt-empty-title">' + esc(EMPTY_MSG[currentTab] || 'Задач нет.') + '</p>'
+        + '<a href="catalog.html" class="mt-empty-btn">Перейти в Ленту задач</a>';
+      list.appendChild(empty);
+      return;
+    }
+
+    items.forEach(function(task){ list.appendChild(makeCard(task)); });
+  }
+
+  // ── Render all ───────────────────────────────────────────────────────────────
+  function renderAll() {
+    var tasks = loadTasks();
+    renderNav(tasks);
+    renderBanner(tasks);
+    renderTasks(tasks);
+  }
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  // Read tab from URL if returning from task page
+  (function() { try { var p = new URLSearchParams(window.location.search); var t = p.get('tab'); if (t && TABS.some(function(x){ return x.id === t; })) currentTab = t; } catch(e) {} })();
+  var tasks = loadTasks();
+  currentTab = currentTab || pickDefaultTab(tasks);
+
+  document.getElementById('searchInput').addEventListener('input', function() {
+    searchQ = this.value;
+    renderTasks(loadTasks());
+  });
+  document.getElementById('sortSelect').addEventListener('change', function() {
+    sortMode = this.value;
+    renderTasks(loadTasks());
+  });
+
+  renderAll();
+
+})();
+</script>
+</body>
+</html>
